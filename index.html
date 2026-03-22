@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live News</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+font-family: ‘Inter’, sans-serif;
+background: #f0f2f5;
+color: #1a1a2e;
+min-height: 100vh;
+}
+
+/* HEADER */
+header {
+background: #1a1a2e;
+color: white;
+padding: 14px 20px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+position: sticky;
+top: 0;
+z-index: 100;
+box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+
+.logo {
+font-size: 20px;
+font-weight: 700;
+letter-spacing: 0.5px;
+}
+
+.logo span { color: #4fc3f7; }
+
+.header-right {
+display: flex;
+align-items: center;
+gap: 14px;
+}
+
+.live-pill {
+display: flex;
+align-items: center;
+gap: 6px;
+background: rgba(255,255,255,0.1);
+padding: 5px 12px;
+border-radius: 20px;
+font-size: 12px;
+font-weight: 500;
+}
+
+.dot {
+width: 7px; height: 7px;
+background: #f44336;
+border-radius: 50%;
+animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+.countdown {
+font-size: 12px;
+color: rgba(255,255,255,0.5);
+min-width: 50px;
+text-align: right;
+}
+
+/* TABS */
+.tabs {
+display: flex;
+background: white;
+border-bottom: 1px solid #e0e0e0;
+padding: 0 16px;
+position: sticky;
+top: 53px;
+z-index: 99;
+box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.tab {
+padding: 14px 20px;
+font-size: 14px;
+font-weight: 600;
+color: #888;
+cursor: pointer;
+border-bottom: 3px solid transparent;
+transition: all 0.2s;
+white-space: nowrap;
+user-select: none;
+}
+
+.tab.active { color: #1a1a2e; border-bottom-color: #4fc3f7; }
+.tab:hover:not(.active) { color: #555; }
+
+/* CONTENT */
+.page { display: none; padding: 16px; padding-bottom: 60px; }
+.page.active { display: block; }
+
+/* NEWS CARD */
+.card {
+background: white;
+border-radius: 14px;
+padding: 16px;
+margin-bottom: 12px;
+box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+cursor: pointer;
+transition: transform 0.15s, box-shadow 0.15s;
+animation: fadeUp 0.35s ease both;
+text-decoration: none;
+display: block;
+color: inherit;
+}
+
+.card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+.card:active { transform: scale(0.99); }
+
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(12px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+
+.card-top {
+display: flex;
+align-items: center;
+gap: 8px;
+margin-bottom: 10px;
+flex-wrap: wrap;
+}
+
+.badge {
+font-size: 10px;
+font-weight: 700;
+padding: 3px 8px;
+border-radius: 6px;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+}
+
+.badge-war    { background: #fce4e4; color: #c62828; }
+.badge-market { background: #e0f7f0; color: #00796b; }
+
+.card-source {
+font-size: 11px;
+color: #999;
+font-weight: 500;
+}
+
+.card-time {
+font-size: 11px;
+color: #bbb;
+margin-left: auto;
+}
+
+.new-tag {
+font-size: 10px;
+background: #fff3cd;
+color: #856404;
+padding: 2px 7px;
+border-radius: 6px;
+font-weight: 700;
+animation: blink-tag 1.5s infinite;
+}
+
+@keyframes blink-tag { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+.card-title {
+font-size: 15px;
+font-weight: 600;
+line-height: 1.5;
+color: #1a1a2e;
+margin-bottom: 7px;
+}
+
+.card-desc {
+font-size: 13px;
+color: #666;
+line-height: 1.55;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+overflow: hidden;
+}
+
+.card-img {
+width: 100%;
+height: 160px;
+object-fit: cover;
+border-radius: 10px;
+margin-top: 12px;
+display: block;
+}
+
+/* LOADING */
+.skeleton-wrap { padding: 4px 0; }
+.skeleton-card {
+background: white;
+border-radius: 14px;
+padding: 16px;
+margin-bottom: 12px;
+animation: shimmer 1.5s infinite;
+}
+.skel { background: #e8e8e8; border-radius: 6px; height: 12px; margin-bottom: 10px; }
+.skel.short { width: 40%; }
+.skel.long { width: 90%; }
+.skel.med { width: 65%; }
+.skel.title { height: 16px; width: 85%; }
+
+@keyframes shimmer {
+0%,100% { opacity: 1 }
+50% { opacity: 0.6 }
+}
+
+/* STATUS BAR */
+.statusbar {
+position: fixed;
+bottom: 0; left: 0; right: 0;
+background: white;
+border-top: 1px solid #eee;
+padding: 8px 16px;
+font-size: 11px;
+color: #999;
+text-align: center;
+z-index: 100;
+}
+
+.statusbar .ok  { color: #00796b; font-weight: 600; }
+.statusbar .err { color: #c62828; font-weight: 600; }
+
+/* EMPTY */
+.empty {
+text-align: center;
+padding: 60px 20px;
+color: #aaa;
+font-size: 14px;
+}
+
+.empty .icon { font-size: 40px; margin-bottom: 12px; }
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="logo">Live<span>News</span></div>
+  <div class="header-right">
+    <div class="live-pill"><div class="dot"></div> LIVE</div>
+    <div class="countdown" id="cd">30s</div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('war')">🔴 War & World</div>
+  <div class="tab" onclick="switchTab('market')">📈 Markets</div>
+</div>
+
+<div class="page active" id="page-war">
+  <div class="skeleton-wrap" id="skel-war">
+    ${skeletons(5)}
+  </div>
+</div>
+
+<div class="page" id="page-market">
+  <div class="skeleton-wrap" id="skel-market">
+    ${skeletons(5)}
+  </div>
+</div>
+
+<div class="statusbar"><span id="status">Loading news...</span></div>
+
+<script>
+const API_KEY = 'e2eb1ed6e1e349e3a0f061ef1975364a';
+const BASE    = 'https://newsapi.org/v2/everything';
+const REFRESH = 30; // seconds
+
+let warData    = [];
+let marketData = [];
+let prevWarIds    = new Set();
+let prevMarketIds = new Set();
+let firstLoad  = true;
+let ticking    = false;
+let seconds    = REFRESH;
+let activeTab  = 'war';
+
+// ── TAB SWITCH ────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i === (tab==='war'?0:1)));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+}
+
+// ── FETCH NEWS ────────────────────────────────────────────────────────────
+async function fetchNews(q, from) {
+  const url = `${BASE}?q=${encodeURIComponent(q)}&language=en&sortBy=publishedAt&pageSize=20&from=${from}&apiKey=${API_KEY}`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('API ' + r.status);
+  const d = await r.json();
+  return (d.articles || []).filter(a => a.title && a.title !== '[Removed]');
+}
+
+function fromDate() {
+  const d = new Date(Date.now() - 6 * 3600 * 1000);
+  return d.toISOString();
+}
+
+function timeAgo(dateStr) {
+  const diff = Math.floor((Date.now() - new Date(dateStr)) / 60000);
+  if (diff < 1)  return 'Just now';
+  if (diff < 60) return diff + 'm ago';
+  const h = Math.floor(diff / 60);
+  if (h < 24) return h + 'h ago';
+  return Math.floor(h/24) + 'd ago';
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function renderCards(containerId, skelId, items, type, prevIds) {
+  const container = document.getElementById(containerId);
+  const skel      = document.getElementById(skelId);
+  if (skel) skel.remove();
+
+  if (!items.length) {
+    container.innerHTML = `<div class="empty"><div class="icon">📭</div>No news right now. Refreshing soon...</div>`;
+    return prevIds;
+  }
+
+  const newIds = new Set(items.map(a => a.url));
+  const fresh  = new Set([...newIds].filter(id => !prevIds.has(id)));
+
+  const badgeClass = type === 'war' ? 'badge-war' : 'badge-market';
+  const badgeText  = type === 'war' ? '🌍 World'  : '📊 Market';
+
+  container.innerHTML = items.map((a, i) => {
+    const isNew = !firstLoad && fresh.has(a.url);
+    const delay = `animation-delay:${i * 40}ms`;
+    return `
+    <a class="card" href="${a.url}" target="_blank" style="${delay}">
+      <div class="card-top">
+        <span class="badge ${badgeClass}">${badgeText}</span>
+        <span class="card-source">${a.source?.name || 'News'}</span>
+        ${isNew ? '<span class="new-tag">NEW</span>' : ''}
+        <span class="card-time">${timeAgo(a.publishedAt)}</span>
+      </div>
+      <div class="card-title">${a.title}</div>
+      ${a.description ? `<div class="card-desc">${a.description}</div>` : ''}
+      ${a.urlToImage ? `<img class="card-img" src="${a.urlToImage}" loading="lazy" onerror="this.remove()">` : ''}
+    </a>`;
+  }).join('');
+
+  return newIds;
+}
+
+// ── MAIN REFRESH ──────────────────────────────────────────────────────────
+let busy = false;
+
+async function refresh() {
+  if (busy) return;
+  busy = true;
+  setStatus('Fetching latest news...', '');
+
+  try {
+    const from = fromDate();
+    const [warArticles, marketArticles] = await Promise.all([
+      fetchNews('war OR conflict OR military OR attack OR geopolitics OR Russia OR Ukraine OR Israel OR China', from),
+      fetchNews('stock market OR Nifty OR Sensex OR NSE OR BSE OR RBI OR shares OR economy OR trading OR Nifty50', from),
+    ]);
+
+    prevWarIds    = renderCards('page-war',    'skel-war',    warArticles,    'war',    prevWarIds);
+    prevMarketIds = renderCards('page-market', 'skel-market', marketArticles, 'market', prevMarketIds);
+
+    const t = new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+    setStatus(`✓ Updated at ${t} &nbsp;·&nbsp; War: ${warArticles.length} &nbsp;·&nbsp; Market: ${marketArticles.length}`, 'ok');
+    firstLoad = false;
+
+  } catch (e) {
+    setStatus('⚠ ' + e.message + ' — retrying in 30s', 'err');
+  }
+
+  busy = false;
+  seconds = REFRESH;
+}
+
+function setStatus(msg, cls) {
+  const el = document.getElementById('status');
+  el.innerHTML = msg;
+  el.className = cls;
+}
+
+// ── COUNTDOWN ────────────────────────────────────────────────────────────
+setInterval(() => {
+  seconds--;
+  document.getElementById('cd').textContent = seconds + 's';
+  if (seconds <= 0) { seconds = REFRESH; refresh(); }
+}, 1000);
+
+// ── BOOT ─────────────────────────────────────────────────────────────────
+refresh();
+</script>
+
+<script>
+// Skeleton helper (called before JS runs)
+function skeletons(n) {
+  return Array(n).fill('').map(() => `
+    <div class="skeleton-card">
+      <div class="skel short"></div>
+      <div class="skel title"></div>
+      <div class="skel long"></div>
+      <div class="skel med"></div>
+    </div>`).join('');
+}
+</script>
+
+</body>
+</html>
